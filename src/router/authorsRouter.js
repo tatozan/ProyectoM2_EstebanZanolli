@@ -8,15 +8,18 @@ const {
     updateAuthorController,
     deleteAuthorController
 } = require("../controllers/authorsController");
+const { validateId } = require("../middlewares/validateId");
+const { validateAuthor } = require("../middlewares/validateAuthor");
+
 
 const authorsRouter = Router();
 
 authorsRouter.get("/", getAuthorsController);
-authorsRouter.get("/:id", getAuthorByIdController);
+authorsRouter.get("/:id", validateId, getAuthorByIdController);
 
-authorsRouter.post("/", createAuthorController);
-authorsRouter.put("/:id", updateAuthorController);
-authorsRouter.delete("/:id", deleteAuthorController);
+authorsRouter.post("/", validateAuthor, createAuthorController);
+authorsRouter.put("/:id", validateId, validateAuthor, updateAuthorController);
+authorsRouter.delete("/:id", validateId, deleteAuthorController);
 
 module.exports = {
     authorsRouter
