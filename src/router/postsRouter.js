@@ -9,15 +9,17 @@ const {
     updatePostController,
     deletePostController
 } = require("../controllers/postsController");
+const { validateId } = require("../middlewares/validateId");
+const { validatePost } = require("../middlewares/validatePost");
 
 const postsRouter = Router();
 
 postsRouter.get("/", getPostsController);
-postsRouter.get("/author/:authorId", getPostsByAuthorController);
-postsRouter.get("/:id", getPostByIdController);
-postsRouter.post("/", createPostController);
-postsRouter.put("/:id",updatePostController);
-postsRouter.delete("/:id", deletePostController);
+postsRouter.get("/author/:authorId", validateId, getPostsByAuthorController);
+postsRouter.get("/:id", validateId, getPostByIdController);
+postsRouter.post("/", validatePost, createPostController);
+postsRouter.put("/:id", validateId, validatePost, updatePostController);
+postsRouter.delete("/:id", validateId,deletePostController);
 
 module.exports = {
     postsRouter

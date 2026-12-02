@@ -29,7 +29,7 @@ const getPostByIdController = async (req, res) => {
 
 const getPostsByAuthorController = async (req, res) => {
     const { authorId } = req.params;
-    const resultado = await getPostsByAuthorService(authorId); // { author, posts }
+    const resultado = await getPostsByAuthorService(authorId);
 
     res.status(200).json({
         msg: "Posts del autor encontrados",

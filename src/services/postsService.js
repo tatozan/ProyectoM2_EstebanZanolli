@@ -18,7 +18,7 @@ const getPostByIdService = async (id) => {
     return consulta.rows[0];
 };
 
-// GET /posts/author/:authorId -> posts con detalle de su author
+
 const getPostsByAuthorService = async (authorId) => {
     // Reutilizamos el servicio de authors: si el author no existe, lanza el 404
     const author = await getAuthorByIdService(authorId);
@@ -31,7 +31,7 @@ const getPostsByAuthorService = async (authorId) => {
 };
 
 const createPostService = async ({ title, content, author_id, published }) => {
-    // Si author_id no existe en authors, Postgres tira error 23503 (FK) y lo maneja el errorHandler
+
     const consulta = await pool.query(
         "INSERT INTO posts (title, content, author_id, published) VALUES ($1, $2, $3, $4) RETURNING *",
         [title, content, author_id, published ?? false]
