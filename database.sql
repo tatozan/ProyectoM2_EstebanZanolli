@@ -17,7 +17,16 @@ CREATE TABLE IF NOT EXISTS posts (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS comments (
+    id SERIAL PRIMARY KEY,
+    content TEXT NOT NULL,
+    post_id INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+    author_id INTEGER NOT NULL REFERENCES authors(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 CREATE INDEX IF NOT EXISTS idx_posts_author_id ON posts(author_id);
+CREATE INDEX IF NOT EXISTS idx_comments_post_id ON comments(post_id);
 
 /*********SEED (ejecutar solo con las tablas vacias)*********/
 
@@ -32,3 +41,8 @@ INSERT INTO posts (title, content, author_id, published) VALUES
 ('APIs RESTful', 'REST es un estilo arquitectónico...', 1, true),
 ('Manejo de errores en Express', 'El manejo apropiado de errores...', 3, false),
 ('Async/Await explicado', 'Las promesas simplifican el código asíncrono...', 1, false);
+
+INSERT INTO comments (content, post_id, author_id) VALUES
+('Muy buena introducción, gracias!', 1, 2),
+('Me ayudó a elegir base de datos.', 2, 3),
+('Faltaría un ejemplo con Express.', 3, 2);
