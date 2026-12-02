@@ -7,7 +7,13 @@
     No hay try/catch: Express 5 atrapa solo los errores de las funciones async
     y se los pasa al middleware errorHandler (manejo de errores centralizado).
 */
-const { getAuthorsService, getAuthorByIdService } = require("../services/authorsService");
+const { 
+    getAuthorsService, 
+    getAuthorByIdService, 
+    createAuthorService, 
+    updateAuthorService, 
+    deleteAuthorService
+} = require("../services/authorsService");
 
 const getAuthorsController = async (req, res) => {
     const authors = await getAuthorsService();
@@ -26,7 +32,33 @@ const getAuthorByIdController = async (req, res) => {
     });
 };
 
+const createAuthorController = async (req, res) => {
+    const author = await createAuthorService(req.body);
+    res.status(201).json({
+        msg: "Autor creado con exito",
+        data: author
+    });
+};
+
+const updateAuthorController = async (req, res) => {
+    const { id } = req.params;
+    const author = await updateAuthorService(id, req.body);
+    res.status(200).json({
+        msg: "Autor actualizado con exito",
+        data: author
+    });
+};
+
+const deleteAuthorController = async (req, res) => {
+    const { id } = req.params;
+    await deleteAuthorService(id);
+    res.status(204).send(); // 204 = exito sin contenido (no lleva body)
+};
+
 module.exports = {
     getAuthorsController,
     getAuthorByIdController,
+    createAuthorController,
+    updateAuthorController,
+    deleteAuthorController
 };
