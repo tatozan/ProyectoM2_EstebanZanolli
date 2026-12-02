@@ -1,0 +1,253 @@
+openapi: 3.0.3
+info:
+  title: MiniBlog API
+  version: 1.0.0
+  description: API REST para gestionar authors y posts (Node.js + Express + PostgreSQL).
+
+servers:
+  - url: /
+    description: Mismo servidor donde corre la API (local o Railway)
+
+tags:
+  - name: Authors
+  - name: Posts
+
+paths:
+  /authors:
+    get:
+      tags: [Authors]
+      summary: Listar authors
+      responses:
+        "200":
+          description: Lista de authors
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg: { type: string, example: Autores encontrados }
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/Author" }
+    post:
+      tags: [Authors]
+      summary: Crear author
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AuthorInput" }
+      responses:
+        "201":
+          description: Author creado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthorResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /authors/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Authors]
+      summary: Detalle de un author
+      responses:
+        "200":
+          description: Author encontrado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthorResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [Authors]
+      summary: Actualizar author
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AuthorInput" }
+      responses:
+        "200":
+          description: Author actualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthorResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [Authors]
+      summary: Eliminar author (borra en cascada sus posts)
+      responses:
+        "204": { description: Author eliminado (sin contenido) }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /posts:
+    get:
+      tags: [Posts]
+      summary: Listar posts
+      responses:
+        "200":
+          description: Lista de posts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg: { type: string, example: Posts encontrados }
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/Post" }
+    post:
+      tags: [Posts]
+      summary: Crear post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PostInput" }
+      responses:
+        "201":
+          description: Post creado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PostResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+
+  /posts/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Posts]
+      summary: Detalle de un post
+      responses:
+        "200":
+          description: Post encontrado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PostResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    put:
+      tags: [Posts]
+      summary: Actualizar post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PostInput" }
+      responses:
+        "200":
+          description: Post actualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PostResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [Posts]
+      summary: Eliminar post
+      responses:
+        "204": { description: Post eliminado (sin contenido) }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /posts/author/{authorId}:
+    get:
+      tags: [Posts]
+      summary: Posts de un author, con el detalle del author
+      parameters:
+        - name: authorId
+          in: path
+          required: true
+          schema: { type: integer, example: 1 }
+      responses:
+        "200":
+          description: Author y sus posts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  msg: { type: string, example: Posts del autor encontrados }
+                  data:
+                    type: object
+                    properties:
+                      author: { $ref: "#/components/schemas/Author" }
+                      posts:
+                        type: array
+                        items: { $ref: "#/components/schemas/Post" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, example: 1 }
+
+  responses:
+    BadRequest:
+      description: Datos invalidos (campo faltante, id no numerico, email repetido, FK inexistente)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: Recurso no encontrado
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        msg: { type: string, example: Autor no encontrado }
+
+    Author:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        name: { type: string, example: Ana García }
+        email: { type: string, example: ana@example.com }
+        bio: { type: string, nullable: true, example: Desarrolladora full-stack }
+        created_at: { type: string, format: date-time }
+    AuthorInput:
+      type: object
+      required: [name, email]
+      properties:
+        name: { type: string, example: Juan Pérez }
+        email: { type: string, example: juan@example.com }
+        bio: { type: string, example: Backend developer }
+    AuthorResponse:
+      type: object
+      properties:
+        msg: { type: string, example: Autor encontrado }
+        data: { $ref: "#/components/schemas/Author" }
+
+    Post:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        title: { type: string, example: Introducción a Node.js }
+        content: { type: string, example: Node.js es un runtime de JavaScript... }
+        author_id: { type: integer, example: 1 }
+        published: { type: boolean, example: true }
+        created_at: { type: string, format: date-time }
+    PostInput:
+      type: object
+      required: [title, content, author_id]
+      properties:
+        title: { type: string, example: Mi primer post }
+        content: { type: string, example: Contenido del post }
+        author_id: { type: integer, example: 1 }
+        published: { type: boolean, example: false }
+    PostResponse:
+      type: object
+      properties:
+        msg: { type: string, example: Post encontrado }
+        data: { $ref: "#/components/schemas/Post" }
