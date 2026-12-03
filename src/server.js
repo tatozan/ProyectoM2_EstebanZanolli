@@ -14,7 +14,6 @@ app.use(express.json());
 app.use(requestLogger);
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 // 2- Rutas
-app.get("/", (req, res) => res.redirect("/api-docs")); // la raiz lleva a la documentacion
 app.use(router);
 // 3- Al final: ruta no encontrada y manejo de errores centralizado (el orden importa)
 app.use(notFound);
