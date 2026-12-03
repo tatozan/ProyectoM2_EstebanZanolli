@@ -1,5 +1,6 @@
 // RUTAS DE COMMENTS (EXTRA CREDIT, todas empiezan con /comments)
 const { Router } = require("express");
+const { validateComment } = require("../middlewares/validateComment");
 const {
     getCommentsController,
     createCommentController
@@ -8,7 +9,7 @@ const {
 const commentsRouter = Router();
 
 commentsRouter.get("/", getCommentsController);
-commentsRouter.post("/", createCommentController);
+commentsRouter.post("/", validateComment, createCommentController);
 
 module.exports = {
     commentsRouter
